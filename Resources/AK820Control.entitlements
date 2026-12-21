@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- macOS App Sandbox: no network access is granted, so the OS blocks all internet traffic. -->
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+    <!-- Talk to the keyboard over USB HID. -->
+    <key>com.apple.security.device.usb</key>
+    <true/>
+    <!-- Music Rhythm: read system audio through a Core Audio tap. -->
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <!-- Read only the GIFs/images you choose for the screen. -->
+    <key>com.apple.security.files.user-selected.read-only</key>
+    <true/>
+</dict>
+</plist>
