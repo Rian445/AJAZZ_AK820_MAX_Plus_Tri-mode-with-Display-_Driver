@@ -41,36 +41,16 @@ Try key mapping on one key first, for example Caps Lock to Esc. The app assumes 
 ### Homebrew
 
 ```bash
-# 1. Add the tap
 brew tap rian445/ak820 https://github.com/Rian445/AJAZZ_AK820_MAX_Plus_Tri-mode-with-Display-_Driver.git
-
-# 2. Trust this app (Homebrew requires it for third-party taps)
-brew trust --formula rian445/ak820/ak820-control
-
-# 3. Build and install
-brew install rian445/ak820/ak820-control
-
-# 4. Copy it into Applications and open it
-ditto "$(brew --prefix ak820-control)/AK820 Control.app" "/Applications/AK820 Control.app"
-open -a "AK820 Control"
+brew trust rian445/ak820
+brew install --cask ak820-control
 ```
 
-Homebrew builds the app from this source code on your Mac, so macOS Gatekeeper does not block it even though it isn't notarized.
+The app is installed in Applications. It isn't notarized by Apple, so the cask clears the macOS download flag to stop Gatekeeper blocking it.
 
-To update, then copy the new build into Applications:
+To update: `brew update && brew upgrade --cask ak820-control`
 
-```bash
-brew update && brew upgrade ak820-control
-ditto "$(brew --prefix ak820-control)/AK820 Control.app" "/Applications/AK820 Control.app"
-```
-
-To remove it:
-
-```bash
-brew uninstall ak820-control
-brew untap rian445/ak820
-rm -rf "/Applications/AK820 Control.app"
-```
+To remove: `brew uninstall --cask ak820-control`
 
 ### From source
 
@@ -121,7 +101,18 @@ Don't put passwords in macros. They are stored unencrypted, both on your Mac and
 | `Sources/AK820Control/*Pages.swift`, `KeyboardView.swift`, `Components.swift` | SwiftUI screens |
 | `Resources/AK820Control.entitlements` | Sandbox permissions: USB, audio input, files you pick |
 | `scripts/make_icon.swift` | Redraws the app icon |
-| `Formula/ak820-control.rb` | Homebrew formula; raise its `version` when you release changes |
+| `Casks/ak820-control.rb` | Homebrew cask; see [Releasing](#releasing) |
+
+## Releasing
+
+1. Build the universal app and zip it:
+   ```bash
+   SWIFT_FLAGS="--arch arm64 --arch x86_64" ./build.sh
+   ditto -c -k --keepParent "build/AK820 Control.app" build/AK820-Control.zip
+   shasum -a 256 build/AK820-Control.zip
+   ```
+2. Put the new `version` and `sha256` in `Casks/ak820-control.rb`.
+3. Commit and push, then create a GitHub release tagged `v<version>` with `AK820-Control.zip` attached.
 
 ## Protocol notes
 

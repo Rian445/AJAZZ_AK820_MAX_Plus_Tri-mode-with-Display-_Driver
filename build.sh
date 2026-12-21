@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Extra options for swift build (the Homebrew formula passes --disable-sandbox).
+# Extra options for swift build (used to build a universal app for releases).
 FLAGS=${SWIFT_FLAGS:-}
 
 swift build -c release $FLAGS
