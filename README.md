@@ -38,6 +38,42 @@ Try key mapping on one key first, for example Caps Lock to Esc. The app assumes 
 
 ## Install
 
+### Homebrew
+
+```bash
+# 1. Add the tap
+brew tap rian445/ak820 https://github.com/Rian445/AJAZZ_AK820_MAX_Plus_Tri-mode-with-Display-_Driver.git
+
+# 2. Trust this app (Homebrew requires it for third-party taps)
+brew trust --formula rian445/ak820/ak820-control
+
+# 3. Build and install
+brew install rian445/ak820/ak820-control
+
+# 4. Copy it into Applications and open it
+ditto "$(brew --prefix ak820-control)/AK820 Control.app" "/Applications/AK820 Control.app"
+open -a "AK820 Control"
+```
+
+Homebrew builds the app from this source code on your Mac, so macOS Gatekeeper does not block it even though it isn't notarized.
+
+To update, then copy the new build into Applications:
+
+```bash
+brew update && brew upgrade ak820-control
+ditto "$(brew --prefix ak820-control)/AK820 Control.app" "/Applications/AK820 Control.app"
+```
+
+To remove it:
+
+```bash
+brew uninstall ak820-control
+brew untap rian445/ak820
+rm -rf "/Applications/AK820 Control.app"
+```
+
+### From source
+
 ```bash
 git clone https://github.com/Rian445/AJAZZ_AK820_MAX_Plus_Tri-mode-with-Display-_Driver.git ak820-control
 cd ak820-control
@@ -46,7 +82,7 @@ cd ak820-control
 
 This builds the app and copies it to `/Applications/AK820 Control.app`. Run `./build.sh` without `--install` to build into `build/` only.
 
-The app is signed locally and not notarized by Apple. If you copy it to another Mac, macOS will block the first launch; allow it under **System Settings → Privacy & Security**.
+The app is signed locally and not notarized by Apple. A copy you build yourself opens normally. If you send that copy to another Mac, macOS will block the first launch; allow it under **System Settings → Privacy & Security**.
 
 ## Using the app
 
@@ -85,6 +121,7 @@ Don't put passwords in macros. They are stored unencrypted, both on your Mac and
 | `Sources/AK820Control/*Pages.swift`, `KeyboardView.swift`, `Components.swift` | SwiftUI screens |
 | `Resources/AK820Control.entitlements` | Sandbox permissions: USB, audio input, files you pick |
 | `scripts/make_icon.swift` | Redraws the app icon |
+| `Formula/ak820-control.rb` | Homebrew formula; raise its `version` when you release changes |
 
 ## Protocol notes
 
