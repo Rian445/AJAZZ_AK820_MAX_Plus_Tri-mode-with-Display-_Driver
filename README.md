@@ -1,43 +1,76 @@
 # AK820 Control
 
-A native macOS app for the **AJAZZ AK820 MAX** (tri-mode, RGB, with the 128×128 screen). AJAZZ only ships a Windows driver; this app talks to the keyboard directly over USB.
+A native macOS app for the **AJAZZ AK820 MAX** keyboard (tri-mode, RGB, 128×128 screen). AJAZZ only ships a Windows driver, so this app talks to the keyboard directly over USB.
+
+This is an unofficial project, not affiliated with AJAZZ.
 
 ## Features
 
-- **Lighting** – all 19 built-in effects, colour or rainbow, brightness, speed and direction
-- **Per-key colours** – paint individual keys or groups (click, ⇧-click, drag)
-- **Music Rhythm** – the keyboard dances to whatever your Mac is playing (system audio, real-time)
-- **Key mapping** – main layer and Fn layer: any key/shortcut with modifiers, media keys, mouse buttons and scrolling, macros, or disable
-- **Macros** – record from the keyboard or build by hand, with per-step delays (100 slots, 3.5 KB onboard)
-- **Screen** – upload a GIF or image (up to 255 frames, auto-scaled to 128×128), sync the clock
-- **System** – sleep timer, key response (debounce) level, disable ⌘/Win, Alt+F4, Alt+Tab, Fn switch
-- **Battery** – shown in the sidebar and menu bar when connected through the 2.4G receiver
-- Menu bar item with quick lighting switch and clock sync; the clock syncs automatically when you plug in the cable
+- **Lighting:** 19 built-in effects or off, single colour or rainbow, brightness, speed and direction
+- **Per-key colours:** paint single keys or groups
+- **Music Rhythm:** the keys react to the audio your Mac is playing
+- **Key mapping:** main and Fn layers, with key combinations, media keys, mouse buttons, scrolling, macros or disabled keys
+- **Macros:** record or build by hand, with a delay for each step (100 slots, 3.5 KB on the keyboard)
+- **Screen:** upload a GIF or image (up to 255 frames, scaled to 128×128) and sync the clock
+- **System:** sleep timer, key response (debounce) level, Fn switch, and disabling ⌘/Win, Alt+F4 or Alt+Tab
+- **Battery and menu bar:** battery level over the 2.4G receiver, quick lighting switch, clock sync and Launch at Login
 
-Settings are saved in the keyboard. The keyboard can't report its settings back, so the app remembers what you last applied.
+## Status
 
-## Privacy
+| Feature | Tested on a real keyboard |
+| --- | --- |
+| Lighting and per-key colours | Yes |
+| Screen upload (USB cable) | Yes |
+| Battery level (2.4G receiver) | Yes |
+| Clock sync | Command accepted by the keyboard |
+| Key mapping | Not yet |
+| Macros | Not yet |
+| Music Rhythm | Not yet |
+| System settings | Not yet |
 
-- **No internet.** The app runs in the macOS App Sandbox without the network entitlement, so the OS blocks every connection. There is no networking code.
-- **No keystroke logging.** It never asks for Input Monitoring and has no global key monitors. Keys are only read inside its own window, and only while you record a macro or pick a key to remap.
-- **Private storage.** Settings live in the app's sandbox container (`~/Library/Containers/local.peripherals.ak820control/…/config.json`, owner-only permissions). macOS asks for your approval before another app can read it.
-- **Audio-only permission.** Music Rhythm uses a Core Audio system-audio tap (“System Audio Recording Only”), not screen recording. Audio is analysed in memory and discarded.
+Try key mapping on one key first, for example Caps Lock to Esc. The app assumes that an empty slot keeps the key's factory function. If a key misbehaves, press **Reset Main Layer** (or **Reset Fn Layer**), then **Apply**.
 
 ## Requirements
 
-- macOS 14.2 Sonoma or later, Swift 5.10+ command line tools
-- USB cable for changing settings (the 2.4G receiver only reports battery)
+- macOS 14.2 Sonoma or later
+- Swift 5.10 or later (`xcode-select --install` installs the command line tools)
+- A USB cable for changing settings
 
-## Build & install
+## Install
 
 ```bash
-./build.sh            # builds build/AK820 Control.app
-./build.sh --install  # also copies it to /Applications
+git clone https://github.com/Rian445/AJAZZ_AK820_MAX_Plus_Tri-mode-with-Display-_Driver.git ak820-control
+cd ak820-control
+./build.sh --install
 ```
 
-Music Rhythm asks for *System Audio Recording Only* permission the first time.
+This builds the app and copies it to `/Applications/AK820 Control.app`. Run `./build.sh` without `--install` to build into `build/` only.
 
-To redraw the icon: `swift scripts/make_icon.swift`.
+The app is signed locally and not notarized by Apple. If you copy it to another Mac, macOS will block the first launch; allow it under **System Settings → Privacy & Security**.
+
+## Using the app
+
+1. Connect the keyboard with the USB cable.
+2. Open **AK820 Control** and pick a page in the sidebar.
+3. Make your changes, then press the page's **Apply** or **Upload** button.
+
+| Connection | What works |
+| --- | --- |
+| USB cable | All settings and screen uploads |
+| 2.4G receiver | Battery level only |
+
+The keyboard can't report its settings back, so the app shows what you last applied from this Mac. The clock syncs automatically when you plug in the cable.
+
+Music Rhythm asks for **System Audio Recording Only** permission the first time you start it.
+
+## Privacy
+
+- **No internet.** The app has no networking code, and it runs in the macOS App Sandbox without network access.
+- **No keystroke logging.** It never asks for Input Monitoring. It reads keys only inside its own window, while you record a macro or choose a key.
+- **Local settings.** They are stored in the app's sandbox container, in an owner-only `config.json`.
+- **Audio stays in memory.** Music Rhythm analyses system audio and discards it.
+
+Don't put passwords in macros. They are stored unencrypted, both on your Mac and on the keyboard.
 
 ## Project layout
 
@@ -48,13 +81,14 @@ To redraw the icon: `swift scripts/make_icon.swift`.
 | `Sources/AK820Control/Models.swift` | Lighting modes, key actions, macros, settings |
 | `Sources/AK820Control/KeyboardModel.swift` | App state, persistence, write queue |
 | `Sources/AK820Control/Layout.swift` | Key positions and LED indexes (from the AJAZZ driver) |
-| `Sources/AK820Control/AudioVisualizer.swift` | Core Audio system-audio tap + FFT for Music Rhythm |
-| `Resources/AK820Control.entitlements` | Sandbox: USB + audio input + user-picked files, no network |
+| `Sources/AK820Control/AudioVisualizer.swift` | Core Audio system-audio tap and FFT for Music Rhythm |
 | `Sources/AK820Control/*Pages.swift`, `KeyboardView.swift`, `Components.swift` | SwiftUI screens |
+| `Resources/AK820Control.entitlements` | Sandbox permissions: USB, audio input, files you pick |
+| `scripts/make_icon.swift` | Redraws the app icon |
 
 ## Protocol notes
 
-Decoded from the official Windows driver (`DeviceDriver.exe`, AJAZZ AK820MAX V1.01) and verified on a real keyboard.
+Decoded from the official Windows driver (`DeviceDriver.exe`, AJAZZ AK820MAX V1.01). Not every command has been confirmed on hardware; see [Status](#status).
 
 **Interfaces** (wired `0C45:8009`): control on vendor page `0xFF13` with 64-byte feature reports (report ID 0); screen on `0xFF68` with 4096-byte output reports. The 2.4G receiver (`05AC:024F`) has a 32-byte vendor interface on `0xFF60`.
 
@@ -92,4 +126,4 @@ Decoded from the official Windows driver (`DeviceDriver.exe`, AJAZZ AK820MAX V1.
 
 ## Disclaimer
 
-Not affiliated with AJAZZ. Use at your own risk.
+Not affiliated with or endorsed by AJAZZ. Use at your own risk.
